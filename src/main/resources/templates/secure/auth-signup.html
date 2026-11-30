@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 (secure)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+        form { display: flex; flex-direction: column; gap: 8px; max-width: 360px; margin: 20px 0; }
+        input[type=text], input[type=password], input[type=email] { padding: 10px 12px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+        button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+        .error { color: #b91c1c; font-size: 0.85rem; margin: 0; }
+    </style>
+</head>
+<body>
+<h1>회원가입 (secure)</h1>
+
+<!-- 패치: 서버에서 Bean Validation으로 정책 검사 → 실패하면 필드별 오류 메시지 표시 -->
+<form method="post" th:action="@{/secure/auth/signup}" th:object="${signupRequest}">
+    <input type="text" th:field="*{username}" placeholder="아이디" required>
+    <p class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+
+    <!-- type=password에서는 th:field가 입력값을 다시 채우지 않음 -->
+    <input type="password" th:field="*{password}" placeholder="비밀번호 (8~64자, 영문·숫자·특수문자 포함)" required>
+    <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+    <input type="text" th:field="*{nickname}" placeholder="닉네임" required>
+    <p class="error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></p>
+
+    <input type="email" th:field="*{email}" placeholder="이메일" required>
+    <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+
+    <button type="submit">가입</button>
+</form>
+
+<p><a th:href="@{/secure/auth/login}">← 로그인</a></p>
+</body>
+</html>
