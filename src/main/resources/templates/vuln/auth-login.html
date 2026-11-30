@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+        form { display: flex; flex-direction: column; gap: 8px; max-width: 360px; margin: 20px 0; }
+        input[type=text], input[type=password] { padding: 10px 12px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+        button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+        .error { color: #b91c1c; }
+    </style>
+</head>
+<body>
+<h1>로그인</h1>
+
+<!-- 취약점 2: 서비스가 구분한 오류 메시지(아이디 없음 / 비밀번호 틀림)를 그대로 보여줌 -> 사용자 열거 -->
+<!-- 출력은 th:text로 이스케이프 -->
+<p class="error" th:if="${error != null}" th:text="${error}"></p>
+
+<!-- 취약점 3: 실패해도 아무 제한 없이 다시 시도 가능 -->
+<form method="post" th:action="@{/vuln/auth/login}">
+    <input type="text" name="username" placeholder="아이디" required>
+    <input type="password" name="password" placeholder="비밀번호" required>
+    <button type="submit">로그인</button>
+</form>
+
+<p><a th:href="@{/vuln/auth/signup}">회원가입</a></p>
+</body>
+</html>
