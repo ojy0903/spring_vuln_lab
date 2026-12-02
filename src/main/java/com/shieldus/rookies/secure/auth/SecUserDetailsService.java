@@ -17,7 +17,6 @@ public class SecUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         // 이 예외는 Security가 BadCredentialsException으로 바꿔서 '비밀번호 틀림'과 구분되지 않게 함
-        // (없는 아이디여도 더미 해시 비교를 수행해 응답 시간도 비슷하게 맞춤)
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException(username));
 
