@@ -45,7 +45,8 @@ public class SecAuthPageController {
         return "secure/auth-login";
     }
 
-    // POST /secure/auth/login, POST /secure/auth/logout은 컨트롤러가 아니라 Spring Security 필터가 처리
+    // POST /secure/auth/login - Spring Security 필터가 처리
+    // POST /secure/auth/logout - Spring Security 필터가 처리
 
     @GetMapping("/me")
     public String me(Authentication authentication, Model model) {
