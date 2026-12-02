@@ -57,6 +57,22 @@
     </a>
 </div>
 
+<h2>03. 인증 : 로그인</h2>
+<div class="grid">
+    <a class="card" href="/vuln/auth/login">
+        <span class="tag vuln">VULN</span>
+        <strong>로그인 (취약)</strong>
+        <code>/vuln/auth/login</code>
+        <p>평문 비밀번호, 사용자 열거, 시도 횟수 무제한·약한 비밀번호 허용</p>
+    </a>
+    <a class="card" href="/secure/auth/login">
+        <span class="tag secure">SECURE</span>
+        <strong>로그인 (안전)</strong>
+        <code>/secure/auth/login</code>
+        <p>Spring Security: BCrypt, 단일 오류 메시지, 실패 5회 잠금, 비밀번호 정책</p>
+    </a>
+</div>
+
 <p class="note">※ /vuln/** 엔드포인트는 local 프로필에서만 활성화됩니다.</p>
 </body>
 </html>
