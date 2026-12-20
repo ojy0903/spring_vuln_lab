@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${post.title}">게시글</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+        .meta { color: #555; font-size: 0.92rem; }
+        .badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #fde8e8; color: #b91c1c; margin-left: 6px; }
+        .content { white-space: pre-wrap; border: 1px solid #e2e2e2; border-radius: 6px; padding: 16px; }
+        .actions { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+        button { padding: 8px 16px; font-size: 0.95rem; border: 0; border-radius: 6px; background: #b91c1c; color: #fff; cursor: pointer; }
+    </style>
+</head>
+<body>
+<p><a th:href="@{/secure/access}">← 목록</a></p>
+
+<h1 th:text="${post.title}">title</h1>
+<p class="meta">
+    작성자 <b th:text="${post.authorNickname}"></b> (user_id <span th:text="${post.authorId}"></span>)
+    <span class="badge" th:if="${post.secret}">비밀글</span>
+</p>
+
+<div class="content" th:text="${post.content}"></div>
+
+<!-- 버튼 숨김은 화면 편의일 뿐, 실제 차단은 서비스의 작성자 확인(getOwnedPost)이 담당 -->
+<div class="actions" th:if="${post.authorId == loginUser.id}">
+    <a th:href="@{/secure/access/posts/{id}/edit(id=${post.id})}">수정</a>
+    <form method="post" th:action="@{/secure/access/posts/{id}/delete(id=${post.id})}">
+        <button type="submit">삭제</button>
+    </form>
+</div>
+</body>
+</html>
