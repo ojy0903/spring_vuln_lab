@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>글 수정 (secure)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+        form.write { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; }
+        input[type=text], textarea { padding: 10px 12px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+        button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+    </style>
+</head>
+<body>
+<p><a th:href="@{/secure/access/posts/{id}(id=${post.id})}">← 글로 돌아가기</a></p>
+
+<h1>글 수정</h1>
+
+<form class="write" method="post" th:action="@{/secure/access/posts/{id}/edit(id=${post.id})}">
+    <input type="text" name="title" th:value="${post.title}" required>
+    <textarea name="content" rows="8" th:text="${post.content}" required></textarea>
+    <label><input type="checkbox" name="secret" value="true" th:checked="${post.secret}"> 비밀글 (나만 보기)</label>
+    <button type="submit">저장</button>
+</form>
+</body>
+</html>

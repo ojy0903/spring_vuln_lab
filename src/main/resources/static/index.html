@@ -73,6 +73,22 @@
     </a>
 </div>
 
+<h2>04. 접근 제어 실패 (Broken Access Control)</h2>
+<div class="grid">
+    <a class="card" href="/vuln/access">
+        <span class="tag vuln">VULN</span>
+        <strong>게시판·관리자 (취약)</strong>
+        <code>/vuln/access</code>
+        <p>비밀글 번호 직접 접근(IDOR), 작성자 확인 없는 수정&삭제, role 확인 없는 관리자 페이지</p>
+    </a>
+    <a class="card" href="/secure/access">
+        <span class="tag secure">SECURE</span>
+        <strong>게시판·관리자 (안전)</strong>
+        <code>/secure/access</code>
+        <p>서버 측 작성자 확인(비밀글 404·남의 글 403), hasRole + @PreAuthorize 이중 권한 검사</p>
+    </a>
+</div>
+
 <p class="note">※ /vuln/** 엔드포인트는 local 프로필에서만 활성화됩니다.</p>
 </body>
 </html>

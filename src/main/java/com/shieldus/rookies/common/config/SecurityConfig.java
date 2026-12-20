@@ -5,6 +5,7 @@ import com.shieldus.rookies.secure.auth.LoginAttemptService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -14,6 +15,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity   // access control 패치 : @PreAuthorize 사용
 public class SecurityConfig {
 
     // vuln 실습용 : 기존 실습이 깨지지 않도록 전부 허용 + CSRF 끔
@@ -37,6 +39,8 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index.html", "/error").permitAll()
                         .requestMatchers("/secure/sqli/**", "/secure/xss/**").permitAll()
                         .requestMatchers("/secure/auth/signup", "/secure/auth/login").permitAll()
+                        // access control 패치: 관리자 기능은 URL 단위로 ADMIN만 접근 가능 조치
+                        .requestMatchers("/secure/access/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
 
                 // 패치 3: 잠긴 아이디는 인증 시도 전에 차단

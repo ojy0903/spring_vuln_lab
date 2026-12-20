@@ -25,4 +25,13 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     WHERE p.id = :id AND p.secret = false
     """)
     Optional<Post> findPublicById(@Param("id") Long id);
+
+    @Query("""
+    SELECT p
+    FROM Post p
+    JOIN FETCH p.author
+    WHERE p.secret = false OR p.author.id = :userId
+    ORDER BY p.id DESC
+    """)
+    List<Post> findVisiblePosts(@Param("userId") Long userId);
 }

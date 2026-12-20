@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시판 (접근 제어)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+        .who { color: #555; font-size: 0.92rem; }
+        form.write { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; }
+        input[type=text], textarea { padding: 10px 12px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+        button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #e2e2e2; padding: 8px 10px; text-align: left; font-size: 0.92rem; }
+        th { background: #f5f5f5; }
+    </style>
+</head>
+<body>
+<h1>게시판</h1>
+
+<p class="who">
+    <b th:text="${loginUser.nickname}">nickname</b>
+    (user_id <span th:text="${loginUser.id}"></span>, <span th:text="${loginUser.role}"></span>) 로그인 중
+    · <a th:href="@{/vuln/auth/me}">내 정보</a>
+    <!-- 취약점 3: 관리자 링크를 ADMIN에게만 보여줄 뿐, /vuln/access/admin 자체는 막혀 있지 않음 -->
+    <span th:if="${loginUser.role.name() == 'ADMIN'}">· <a th:href="@{/vuln/access/admin}">관리자 페이지</a></span>
+</p>
+
+<!-- 목록에는 공개글 + 내 글만 보임. 남의 비밀글은 '안 보일 뿐' 번호로 직접 접근 가능 -->
+<table>
+    <thead>
+    <tr><th>post_id</th><th>title</th><th>작성자</th><th>비밀글</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="post : ${posts}">
+        <td th:text="${post.id}"></td>
+        <td><a th:href="@{/vuln/access/posts/{id}(id=${post.id})}" th:text="${post.title}"></a></td>
+        <td th:text="${post.authorNickname}"></td>
+        <td th:text="${post.secret} ? '비밀' : ''"></td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>글쓰기</h2>
+<form class="write" method="post" th:action="@{/vuln/access/posts}">
+    <input type="text" name="title" placeholder="제목" required>
+    <textarea name="content" rows="6" placeholder="내용" required></textarea>
+    <label><input type="checkbox" name="secret" value="true"> 비밀글 (나만 보기)</label>
+    <button type="submit">등록</button>
+</form>
+
+<p><a href="/">← 실습 목록</a></p>
+</body>
+</html>

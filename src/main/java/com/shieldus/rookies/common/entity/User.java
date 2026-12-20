@@ -56,4 +56,8 @@ public class User {
         this.role = (role != null) ? role : UserRole.USER;
         this.coin = coin;
     }
+
+    public void changeRole(UserRole role) {
+        this.role = role;
+    }
 }
