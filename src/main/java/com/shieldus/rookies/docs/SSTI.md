@@ -57,7 +57,7 @@ private static SpringTemplateEngine createThymeleafEngine() {
 }
 
 private static Configuration createFreemarkerConfig() {
-    // 취약점 3: ?new() 제한(NewBuiltinClassResolver)을 설정하지 않음
+    // 취약점 3: ?new() 제한(setNewBuiltinClassResolver)을 설정하지 않음
     // -> Execute 클래스를 생성해 OS 명령 실행 가능 (RCE)
     Configuration config = new Configuration(Configuration.VERSION_2_3_34);
     config.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
@@ -79,7 +79,7 @@ try {
 ### 왜 취약한가
 - **취약점 1 (본문을 템플릿으로 컴파일)** - `StringTemplateResolver`로 Thymeleaf를, `new Template(...)`로 FreeMarker를 만들면, 입력 문자열 자체가 템플릿이 된다. 이로 인해 **데이터로 쓰려던 입력이 코드로 해석되어 실행된다.**
 - **취약점 2 (엔티티 전체 전달)** - 불필요한 비밀번호·이메일·권한·코인 데이터가 담긴 `User` 엔티티를 그대로 변수로 넘겼다. 표현식이 실행되는 순간 `${author.password}`로 **비밀번호 유출이 가능하다.**
-- **취약점 3 (FreeMarker `?new()` 미제한)** - FreeMarker는 `"클래스명"?new()`로 `TemplateModel` 계열 클래스의 인스턴스를 만들 수 있다. `NewBuiltinClassResolver`로 막아 두지 않으면 **OS 명령 실행이 가능해진다** 
+- **취약점 3 (FreeMarker `?new()` 미제한)** - FreeMarker는 `"클래스명"?new()`로 `TemplateModel` 계열 클래스의 인스턴스를 만들 수 있다. `setNewBuiltinClassResolver(...)`로 막아 두지 않으면 **OS 명령 실행이 가능해진다** 
 
 ---
 
@@ -145,7 +145,7 @@ try {
 1. **입력을 템플릿으로 컴파일**: 사용자 본문을 `StringTemplateResolver`/`new Template(...)`로 엔진에 통째로 넘겼다. 입력값이 코드로 해석될 수 있다.
 2. **신뢰 경계 위반**: 검증·치환 없이 사용자 입력값을 템플릿 엔진에 삽입했다.
 3. **최소 데이터 원칙 부재**: 닉네임만 필요한데 비밀번호까지 담긴 엔티티를 변수로 넘겨, 표현식이 실행되면 곧바로 민감 정보 유출로 이어질 수 있다.
-4. **엔진 안전 설정 미적용**: FreeMarker의 `?new()` 제한(`NewBuiltinClassResolver.ALLOWS_NOTHING_RESOLVER`)을 켜지 않아 RCE 가 가능해진다. (Thymeleaf 의 경우 엔진 기본값으로 명령 실행 방지)
+4. **엔진 안전 설정 미적용**: FreeMarker의 `?new()` 제한(`TemplateClassResolver.ALLOWS_NOTHING_RESOLVER`)을 켜지 않아 RCE 가 가능해진다. (Thymeleaf 의 경우 엔진 기본값으로 명령 실행 방지)
 
 ---
 
@@ -219,7 +219,7 @@ public String renderFreemarker(String content) {
 
 1. **사용자 입력을 템플릿으로 컴파일하지 않는다** — 근본 대책. 입력은 템플릿 코드가 아니라 **값(데이터)**으로만 엔진에 전달한다. 템플릿은 개발자가 작성한 고정 파일로 두고, 사용자 값은 변수 바인딩으로 채운다. 입력을 템플릿 문자열로 받는 `StringTemplateResolver`·`new Template(입력)` 패턴을 피한다.
 2. **서식 입력이 꼭 필요하면 허용 목록(Safelist)** — 자유로운 표현식 대신 미리 정한 서식 토큰만 단순 치환하거나, 로직리스(logic-less) 엔진(Mustache 등)을 쓴다. 블랙리스트 필터링(`${` 차단 등)은 우회된다.
-3. **엔진의 샌드박스·클래스 접근 제한을 켠다** — 입력 기반 렌더링이 불가피하면 엔진 수준 방어를 적용한다. FreeMarker는 `TemplateClassResolver.ALLOWS_NOTHING_RESOLVER`로 `?new()`를 봉쇄하고, Velocity는 SecureUvelTools, Thymeleaf는 표현식 제약 기본값을 유지한다.
+3. **엔진의 샌드박스·클래스 접근 제한을 켠다** — 입력 기반 렌더링이 불가피하면 엔진 수준 방어를 적용한다. FreeMarker는 `TemplateClassResolver.ALLOWS_NOTHING_RESOLVER`로 `?new()`를 봉쇄하고, Velocity는 `SecureUberspector`를 적용하며, Thymeleaf는 표현식 제약 기본값을 유지한다.
 4. **최소 데이터 노출** — 템플릿 컨텍스트에는 꼭 필요한 값만 넣는다. 엔티티·설정 객체·`Runtime` 같은 위험 객체를 통째로 바인딩하지 않는다.
 5. **최소 권한 + 격리** — 애플리케이션을 낮은 권한 계정으로 실행하고, 컨테이너·시스템콜 제한으로 RCE 피해 범위를 줄인다.
 6. **오류 메시지 최소화** — 템플릿 엔진 예외 원문을 사용자에게 노출하지 않는다. 내부 타입·차단 정책의 단서가 된다.

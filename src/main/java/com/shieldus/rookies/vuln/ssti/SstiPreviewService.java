@@ -52,7 +52,7 @@ public class SstiPreviewService {
     }
 
     private static Configuration createFreemarkerConfig() {
-        // 취약점 3: ?new() 제한(NewBuiltinClassResolver)을 설정하지 않음
+        // 취약점 3: ?new() 제한(setNewBuiltinClassResolver)을 설정하지 않음
         // -> Execute 클래스를 생성해 OS 명령 실행 가능 (RCE)
         Configuration config = new Configuration(Configuration.VERSION_2_3_34);
         config.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
