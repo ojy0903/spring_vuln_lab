@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시글 작성 (secure)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+        p.desc { color: #666; font-size: 0.92rem; }
+        form { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+        input[type=text], textarea { padding: 10px 12px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+        textarea { font-family: monospace; }
+        button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+        h2 { font-size: 1.05rem; margin-top: 32px; border-bottom: 1px solid #e2e2e2; padding-bottom: 6px; }
+        .preview { border: 1px solid #e2e2e2; border-radius: 8px; padding: 16px; }
+        .preview h3 { margin: 0 0 10px; }
+        pre { white-space: pre-wrap; word-break: break-all; margin: 0; font-family: inherit; }
+    </style>
+</head>
+<body>
+<h1>게시글 작성 미리보기 (secure)</h1>
+<p class="desc" th:inline="none">본문에 작성자 서식을 넣으면 작성자 정보가 자동으로 채워집니다. (Thymeleaf: [[${author.nickname}]] / FreeMarker: ${author.nickname}) 등록 전 미리보기로 확인하세요.</p>
+
+<h2>1단계. Thymeleaf</h2>
+<form method="post" th:action="@{/secure/ssti/thymeleaf}">
+    <input type="text" name="title" placeholder="제목" required th:value="${thTitle}">
+    <textarea name="content" rows="4" placeholder="본문" required th:text="${thContent}"></textarea>
+    <button type="submit">미리보기</button>
+</form>
+<div class="preview" th:if="${thPreview != null}">
+    <h3 th:text="${thTitle}"></h3>
+    <!-- 패치: 템플릿은 이 파일로 고정, 본문은 값으로만 전달 (th:text는 값 안의 표현식을 다시 실행하지 않음) -->
+    <pre th:text="${thPreview}"></pre>
+</div>
+
+<h2>2단계. FreeMarker</h2>
+<form method="post" th:action="@{/secure/ssti/freemarker}">
+    <input type="text" name="title" placeholder="제목" required th:value="${fmTitle}">
+    <textarea name="content" rows="4" placeholder="본문" required th:text="${fmContent}"></textarea>
+    <button type="submit">미리보기</button>
+</form>
+<div class="preview" th:if="${fmPreview != null}">
+    <h3 th:text="${fmTitle}"></h3>
+    <pre th:text="${fmPreview}"></pre>
+</div>
+</body>
+</html>

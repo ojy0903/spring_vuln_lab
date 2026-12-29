@@ -37,7 +37,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/error").permitAll()
-                        .requestMatchers("/secure/sqli/**", "/secure/xss/**").permitAll()
+                        .requestMatchers("/secure/sqli/**", "/secure/xss/**", "/secure/ssti/**").permitAll()
                         .requestMatchers("/secure/auth/signup", "/secure/auth/login").permitAll()
                         // access control 패치: 관리자 기능은 URL 단위로 ADMIN만 접근 가능 조치
                         .requestMatchers("/secure/access/admin/**").hasRole("ADMIN")
